@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  BUDGET_USD, MODELS, DEFAULT_MODEL, callCost, callsLeft,
+  BUDGET_USD, MODELS, DEFAULT_MODEL, MAX_OUTPUT_TOKENS, callCost, callsLeft,
   wouldExceedBudget, buildRequest, parseReply, formatUsd,
+  worstCaseCost, resolveModel, readNumber, estimateTokens,
 } from "../app.js";
 
 test("catalog prices match the verified Xava catalog (2026-12-03)", () => {
@@ -67,4 +68,49 @@ test("parseReply rejects empty or malformed replies", () => {
 test("formatUsd shows 6 decimals for the meter", () => {
   assert.equal(formatUsd(0.00004365), "$0.000044");
   assert.equal(formatUsd(10), "$10.000000");
+});
+
+test("callCost throws when usage is missing — never silently $0 (Hermes review #2)", () => {
+  assert.throws(() => callCost(DEFAULT_MODEL, undefined), /Missing usage/);
+  assert.throws(() => callCost(DEFAULT_MODEL, {}), /Missing usage/);
+  assert.throws(() => callCost(DEFAULT_MODEL, { prompt_tokens: 10 }), /Missing usage/);
+  // Explicit zero usage is still valid and costs zero.
+  assert.equal(callCost(DEFAULT_MODEL, { prompt_tokens: 0, completion_tokens: 0 }), 0);
+});
+
+test("worst-case cost is bounded pre-call and tiny (Hermes review #1)", () => {
+  const worst = worstCaseCost(DEFAULT_MODEL, "fix", "Hello world, this is a test.");
+  assert.ok(worst > 0 && worst < 0.001, `worst case must be < $0.001, got ${worst}`);
+  // Even a 10 000-char text stays far below the cap.
+  assert.ok(worstCaseCost(DEFAULT_MODEL, "shorten", "x".repeat(10_000)) < 0.001);
+  // The guard can therefore refuse BEFORE any money is spent.
+  assert.equal(wouldExceedBudget(9.9999, worstCaseCost(DEFAULT_MODEL, "fix", "hello")), true);
+  assert.equal(wouldExceedBudget(0, worstCaseCost(DEFAULT_MODEL, "fix", "hello")), false);
+});
+
+test("buildRequest bounds output tokens (max_tokens)", () => {
+  assert.equal(buildRequest(DEFAULT_MODEL, "fix", "Hello").max_tokens, MAX_OUTPUT_TOKENS);
+  assert.equal(MAX_OUTPUT_TOKENS, 800);
+});
+
+test("resolveModel falls back on stale or unknown persisted ids (Hermes review #3)", () => {
+  assert.equal(resolveModel(DEFAULT_MODEL), DEFAULT_MODEL);
+  assert.equal(resolveModel("removed/model"), DEFAULT_MODEL);
+  assert.equal(resolveModel(""), DEFAULT_MODEL);
+  assert.equal(resolveModel(null), DEFAULT_MODEL);
+});
+
+test("readNumber heals corrupt persisted values (Hermes review #4)", () => {
+  assert.equal(readNumber("12.5"), 12.5);
+  assert.equal(readNumber("NaN"), 0);
+  assert.equal(readNumber("Infinity"), 0);
+  assert.equal(readNumber(null), 0);
+  assert.equal(readNumber(undefined, 7), 7);
+  assert.equal(readNumber("abc"), 0);
+});
+
+test("estimateTokens is a guard-only heuristic", () => {
+  assert.equal(estimateTokens(""), 0);
+  assert.equal(estimateTokens("abcd"), 1);
+  assert.equal(estimateTokens("abcde"), 2);
 });

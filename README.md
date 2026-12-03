@@ -44,7 +44,7 @@ top up (credits are prepaid). The API is OpenAI-compatible:
 
 ```
 $ node --test tests/test.mjs
-# 7 pass, 0 fail
+# 13 pass, 0 fail
 ```
 
 Live integration was verified against NVIDIA NIM (free, same OpenAI-compatible

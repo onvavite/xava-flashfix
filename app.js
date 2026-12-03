@@ -30,14 +30,49 @@ export const PROMPTS = {
     "Detect whether the text below is French or English, then translate it to the other language. Return only the translation, nothing else.",
 };
 
-/** Cost of one call from real API usage. Never estimated: usage comes from the response. */
+/** Cost of one call from real API usage. Never estimated: usage comes from the response.
+ *  A missing usage block is a hard error — silently pricing a call at $0 would
+ *  under-report spend and defeat the budget guard. */
 export function callCost(modelId, usage) {
   const m = MODELS[modelId];
   if (!m) throw new Error(`Unknown model for pricing: ${modelId}`);
-  const promptTokens = usage?.prompt_tokens ?? 0;
-  const completionTokens = usage?.completion_tokens ?? 0;
+  if (
+    !usage ||
+    typeof usage.prompt_tokens !== "number" ||
+    typeof usage.completion_tokens !== "number"
+  ) {
+    throw new Error("Missing usage in API reply — cannot price this call");
+  }
+  const promptTokens = usage.prompt_tokens;
+  const completionTokens = usage.completion_tokens;
   if (promptTokens < 0 || completionTokens < 0) throw new Error("Negative token count");
   return (promptTokens * m.input + completionTokens * m.output) / 1_000_000;
+}
+
+/** Upper bound on output tokens per call — makes the worst-case cost computable pre-call. */
+export const MAX_OUTPUT_TOKENS = 800;
+
+/** Rough input-token estimate (chars / 4). Guard-only heuristic, never used for billing. */
+export function estimateTokens(text) {
+  return Math.ceil(String(text).length / 4);
+}
+
+/** Worst-case cost of a call, known BEFORE spending anything (bounded output). */
+export function worstCaseCost(modelId, mode, text) {
+  const system = PROMPTS[mode] ?? "";
+  const promptTokens = estimateTokens(system) + estimateTokens(text) + 16;
+  return callCost(modelId, { prompt_tokens: promptTokens, completion_tokens: MAX_OUTPUT_TOKENS });
+}
+
+/** Resolve a persisted model id; fall back to the default when unknown or stale. */
+export function resolveModel(id) {
+  return MODELS[id] ? id : DEFAULT_MODEL;
+}
+
+/** Read a persisted number; corrupt values (NaN, Infinity) heal to the fallback. */
+export function readNumber(raw, fallback = 0) {
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : fallback;
 }
 
 /** How many calls of this size fit in the remaining budget. */
@@ -60,6 +95,7 @@ export function buildRequest(modelId, mode, text) {
       { role: "system", content: PROMPTS[mode] },
       { role: "user", content: text },
     ],
+    max_tokens: MAX_OUTPUT_TOKENS,
   };
 }
 
@@ -81,9 +117,9 @@ const isBrowser = typeof document !== "undefined";
 if (isBrowser) {
   const $ = (id) => document.getElementById(id);
   const store = {
-    get spent() { return parseFloat(localStorage.getItem("ff.spent") || "0"); },
+    get spent() { return readNumber(localStorage.getItem("ff.spent"), 0); },
     set spent(v) { localStorage.setItem("ff.spent", String(v)); },
-    get calls() { return parseInt(localStorage.getItem("ff.calls") || "0", 10); },
+    get calls() { return Math.trunc(readNumber(localStorage.getItem("ff.calls"), 0)); },
     set calls(v) { localStorage.setItem("ff.calls", String(v)); },
   };
 
@@ -93,7 +129,7 @@ if (isBrowser) {
     o.value = id; o.textContent = `${m.label} — $${m.input}/$${m.output} per 1M`;
     modelSel.appendChild(o);
   }
-  modelSel.value = localStorage.getItem("ff.model") || DEFAULT_MODEL;
+  modelSel.value = resolveModel(localStorage.getItem("ff.model"));
   $("baseUrl").value = localStorage.getItem("ff.base") || DEFAULT_BASE_URL;
   $("apiKey").value = localStorage.getItem("ff.key") || "";
   modelSel.addEventListener("change", () => localStorage.setItem("ff.model", modelSel.value));
@@ -125,11 +161,19 @@ if (isBrowser) {
       const base = $("baseUrl").value.trim().replace(/\/$/, "");
       const model = modelSel.value;
       out.textContent = "";
+      out.classList.remove("err");
       $("costline").textContent = "";
-      if (!key) { out.innerHTML = '<span class="err">Add your API key first (Settings). It never leaves your browser except to call the API.</span>'; return; }
+      const fail = (msg) => { out.textContent = msg; out.classList.add("err"); };
+      if (!key) { fail("Add your API key first (Settings). It never leaves your browser except to call the API."); return; }
       let body;
       try { body = buildRequest(model, mode, text); }
-      catch (e) { out.innerHTML = `<span class="err">${e.message}</span>`; return; }
+      catch (e) { fail(e.message); return; }
+      // Pre-call guard: refuse BEFORE spending, on the bounded worst-case cost.
+      const worst = worstCaseCost(model, mode, text);
+      if (wouldExceedBudget(store.spent, worst)) {
+        fail(`Stopped before spending: even the worst case of this call (${formatUsd(worst)}) would exceed the $10 budget. Remaining: ${formatUsd(Math.max(0, BUDGET_USD - store.spent))}.`);
+        return;
+      }
       btn.disabled = true;
       out.textContent = "Working…";
       try {
@@ -141,11 +185,7 @@ if (isBrowser) {
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
         const reply = parseReply(data);
-        const cost = callCost(model, data.usage);
-        if (wouldExceedBudget(store.spent, cost)) {
-          out.innerHTML = '<span class="err">Stopped: this call would exceed the $10 budget.</span>';
-          return;
-        }
+        const cost = callCost(model, data.usage); // throws when usage is missing: never $0 by default
         store.spent = store.spent + cost;
         store.calls = store.calls + 1;
         out.textContent = reply;
@@ -157,7 +197,7 @@ if (isBrowser) {
         $("log").prepend(li);
         render();
       } catch (e) {
-        out.innerHTML = `<span class="err">Error: ${e.message}</span>`;
+        fail(`Error: ${e.message}`);
       } finally {
         btn.disabled = false;
       }
