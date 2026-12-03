@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="FlashFix hero — a lightning bolt fixing a page of text while the budget meter barely moves">
+  <title>FlashFix hero — text struck by lightning, fixed, for almost nothing</title>
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#17191C" fill-opacity="0.10"/>
+    </pattern>
+  </defs>
+  <!-- Layer 1 : paper background + dot grid -->
+  <rect width="640" height="360" fill="#F7F6F2"/>
+  <rect width="640" height="360" fill="url(#dots)"/>
+  <!-- Layer 2 : faint giant bolt watermark, depth -->
+  <polygon points="470,10 400,180 448,180 420,350 540,150 488,150" fill="#FFB000" fill-opacity="0.07"/>
+  <!-- Layer 3 : ground shadow -->
+  <ellipse cx="270" cy="316" rx="190" ry="16" fill="#17191C" fill-opacity="0.10"/>
+  <!-- Layer 4 : stacked sheets (depth : two offset sheets behind) -->
+  <g transform="rotate(-2 270 170)">
+    <rect x="118" y="66" width="300" height="238" rx="10" fill="#E3E1DA"/>
+    <rect x="108" y="56" width="300" height="238" rx="10" fill="#FFFFFF" stroke="#E3E1DA" stroke-width="1"/>
+  </g>
+  <!-- Layer 5 : main sheet -->
+  <g transform="rotate(-2 270 170)">
+    <rect x="98" y="46" width="300" height="238" rx="10" fill="#FFFFFF" stroke="#17191C" stroke-opacity="0.12" stroke-width="1"/>
+    <path d="M358 46h30a10 10 0 0 1 10 10v22l-40-32Z" fill="#EFEDE6"/>
+    <path d="M358 46l40 32h-40V46Z" fill="#D8D5CB"/>
+    <!-- title line -->
+    <rect x="122" y="72" width="150" height="10" rx="5" fill="#17191C"/>
+    <rect x="122" y="92" width="210" height="7" rx="3.5" fill="#3A3E45"/>
+    <!-- struck-through error line -->
+    <rect x="122" y="116" width="248" height="7" rx="3.5" fill="#6E737B"/>
+    <line x1="120" y1="119.5" x2="372" y2="119.5" stroke="#D64541" stroke-width="2.4" stroke-linecap="round"/>
+    <!-- corrected line, green -->
+    <rect x="122" y="138" width="232" height="7" rx="3.5" fill="#0E7C5B"/>
+    <rect x="122" y="160" width="190" height="7" rx="3.5" fill="#3A3E45"/>
+    <rect x="122" y="182" width="248" height="7" rx="3.5" fill="#6E737B"/>
+    <rect x="122" y="204" width="120" height="7" rx="3.5" fill="#3A3E45"/>
+    <!-- margin checks -->
+    <path d="M378 134l4 4 8-9" fill="none" stroke="#0E7C5B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M378 178l4 4 8-9" fill="none" stroke="#0E7C5B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- amber underline, the "fix" stroke -->
+    <path d="M122 232h130" stroke="#FFB000" stroke-width="5" stroke-linecap="round"/>
+    <path d="M262 232h40" stroke="#DE8A00" stroke-width="5" stroke-linecap="round"/>
+    <!-- footer of the sheet : word count, mono -->
+    <text x="122" y="266" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="13" fill="#6E737B">248 words · fixed in 0.9 s</text>
+  </g>
+  <!-- Layer 6 : the bolt, striking the sheet -->
+  <g>
+    <polygon points="478,18 402,168 452,168 424,302 540,128 486,128" fill="#FFB000"/>
+    <polygon points="478,18 402,168 452,168 440,200 500,96 486,128" fill="#DE8A00" opacity="0.5"/>
+    <polygon points="478,18 452,84 468,80 448,140 470,92" fill="#FFFFFF" opacity="0.6"/>
+    <!-- impact sparks -->
+    <g stroke="#FFB000" stroke-width="4" stroke-linecap="round">
+      <line x1="430" y1="300" x2="404" y2="322"/>
+      <line x1="452" y1="306" x2="452" y2="332"/>
+      <line x1="474" y1="300" x2="500" y2="322"/>
+    </g>
+    <g fill="#FFB000">
+      <circle cx="396" cy="330" r="4"/>
+      <circle cx="508" cy="330" r="4"/>
+      <circle cx="452" cy="340" r="3"/>
+    </g>
+    <!-- 4-point sparkles, micro-variations -->
+    <path d="M560 60l3.2 8.8L572 72l-8.8 3.2L560 84l-3.2-8.8L548 72l8.8-3.2Z" fill="#FFB000"/>
+    <path d="M586 150l2.2 6 6 2.2-6 2.2-2.2 6-2.2-6-6-2.2 6-2.2Z" fill="#DE8A00"/>
+    <path d="M88 60l2.2 6 6 2.2-6 2.2-2.2 6-2.2-6-6-2.2 6-2.2Z" fill="#FFB000"/>
+  </g>
+  <!-- Layer 7 : floating price chips (mono, ledger feel) -->
+  <g font-family="IBM Plex Mono, ui-monospace, monospace">
+    <g>
+      <rect x="420" y="216" width="196" height="34" rx="17" fill="#17191C"/>
+      <circle cx="440" cy="233" r="5" fill="#FFB000"/>
+      <text x="454" y="238" font-size="14" fill="#F7F6F2">$0.00004 / call</text>
+    </g>
+    <g>
+      <rect x="56" y="296" width="216" height="34" rx="17" fill="#FFFFFF" stroke="#E3E1DA" stroke-width="1"/>
+      <circle cx="76" cy="313" r="5" fill="#0E7C5B"/>
+      <text x="90" y="318" font-size="14" fill="#17191C">250,000 calls in $10</text>
+    </g>
+  </g>
+  <!-- Layer 8 : budget meter strip, bottom right -->
+  <g>
+    <rect x="420" y="262" width="196" height="10" rx="5" fill="#E3E1DA"/>
+    <rect x="420" y="262" width="9" height="10" rx="5" fill="#0E7C5B"/>
+    <g stroke="#17191C" stroke-opacity="0.25" stroke-width="1">
+      <line x1="469" y1="260" x2="469" y2="274"/>
+      <line x1="518" y1="260" x2="518" y2="274"/>
+      <line x1="567" y1="260" x2="567" y2="274"/>
+    </g>
+    <text x="420" y="292" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12" fill="#6E737B">spent $0.000149 of $10.00</text>
+  </g>
+</svg>

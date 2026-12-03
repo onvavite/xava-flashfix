@@ -1,53 +1,57 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FlashFix — What $10 of inference can do</title>
-<style>
-  :root { color-scheme: light; --ink:#191918; --paper:#f8f7f3; --accent:#5b5bd6; --line:#ddd9cf; --good:#1a7f37; --bad:#b3261e; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width:760px; margin:0 auto; padding:32px 20px 64px; }
-  h1 { font-size:34px; line-height:1.1; margin:0 0 4px; }
-  h1 span { color:var(--accent); }
-  .sub { color:#55534d; margin:0 0 24px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:0 0 16px; }
-  label { display:block; font-size:13px; font-weight:600; margin:0 0 6px; }
-  textarea, input[type=text], input[type=password], select { width:100%; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; background:#fff; }
-  textarea { min-height:130px; resize:vertical; }
-  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
-  button { border:0; border-radius:10px; padding:11px 16px; font:inherit; font-weight:600; cursor:pointer; background:var(--accent); color:#fff; }
-  button.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
-  button:disabled { opacity:.5; cursor:not-allowed; }
-  .meter { height:14px; background:#eceae2; border-radius:99px; overflow:hidden; margin:10px 0 6px; }
-  .meter > div { height:100%; background:var(--good); width:0%; transition:width .3s; }
-  .meter > div.hot { background:var(--bad); }
-  .nums { display:flex; justify-content:space-between; font-size:14px; flex-wrap:wrap; gap:8px; }
-  .nums b { font-variant-numeric:tabular-nums; }
-  #output { white-space:pre-wrap; min-height:60px; }
-  #output:empty::before { content:"Your result appears here."; color:#99968d; }
-  .muted { font-size:13px; color:#55534d; }
-  .log { font-size:13px; }
-  .log li { margin:4px 0; }
-  .err { color:var(--bad); font-weight:600; }
-  details { margin-top:8px; }
-  summary { cursor:pointer; font-size:13px; font-weight:600; }
-  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  @media (max-width:560px){ .grid2{grid-template-columns:1fr;} h1{font-size:27px;} }
-</style>
+<meta name="description" content="FlashFix is a pocket text studio: fix, shorten or translate any text on the cheapest model in the Xava catalog, while a live meter proves it costs almost nothing. Try it in demo mode — no key needed.">
+<link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+<script>
+  // Apply the saved theme before first paint (no dependency, no secret).
+  try {
+    var t = localStorage.getItem("ff.theme");
+    if (!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
+    if (t) document.documentElement.dataset.theme = t;
+  } catch (e) { /* private mode: stay light */ }
+</script>
 </head>
 <body>
 <main>
-  <h1>FlashFix <span>— $10 of inference.</span></h1>
-  <p class="sub">Paste any text. Fix it, shorten it, or translate it — on the cheapest model in the
-  Xava catalog — while a live meter proves the whole thing costs almost nothing.
-  Built for the <a href="https://xavainf.com/builders-challenge">Xava Builders Challenge</a>.</p>
+  <header class="topbar">
+    <div class="brand">
+      <img class="logo" src="./assets/logo-flashfix.svg" alt="FlashFix logo" width="56" height="56">
+      <div>
+        <h1>FlashFix <span>— $10 of inference.</span></h1>
+        <p class="sub">Paste any text. Fix it, shorten it, or translate it — on the cheapest model in the
+        Xava catalog — while a live meter proves the whole thing costs almost nothing.
+        Built for the <a href="https://xavainf.com/builders-challenge">Xava Builders Challenge</a>.</p>
+      </div>
+    </div>
+    <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch to dark mode">
+      <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    </button>
+  </header>
+
+  <img class="hero" src="./assets/hero-text-lightning.svg" alt="A page of text, its mistakes struck through in red and corrected in green, with a lightning bolt, price chips and a mini budget gauge" width="640" height="360">
+
+  <section class="banner" id="noKeyBanner" aria-label="No API key yet">
+    <p class="banner-title">No API key yet — you can still try everything.</p>
+    <ol>
+      <li>Try an example below, or switch on Demo mode — simulated replies, $0.</li>
+      <li>Paste your Xava key in Settings — free, 30 seconds.</li>
+      <li>Every demo call is priced for real in the log.</li>
+    </ol>
+  </section>
 
   <section class="card" aria-label="Budget meter">
-    <label>Budget meter — $10 cap</label>
-    <div class="meter"><div id="bar"></div></div>
-    <div class="nums">
+    <label><img class="ic" src="./assets/icons/icon-meter.svg" alt="" width="20" height="20"> Budget meter — $10 cap</label>
+    <div class="meter" id="meterWrap" aria-live="polite"><div id="bar"></div><i class="tick" style="left:25%"></i><i class="tick" style="left:50%"></i><i class="tick" style="left:75%"></i></div>
+    <div class="nums" aria-live="polite">
       <span>Spent: <b id="spent">$0.000000</b></span>
       <span>Calls: <b id="calls">0</b></span>
       <span>Remaining: <b id="left">$10.000000</b></span>
@@ -57,24 +61,43 @@
   </section>
 
   <section class="card">
-    <label for="input">Your text</label>
+    <label for="input"><img class="ic" src="./assets/icons/icon-edit.svg" alt="" width="20" height="20"> Your text</label>
     <textarea id="input" placeholder="Paste text to fix, shorten or translate…"></textarea>
+    <p class="muted mono" id="wordCount" aria-live="polite"></p>
     <div class="row">
-      <button data-mode="fix">Fix grammar</button>
-      <button data-mode="shorten">Shorten</button>
-      <button data-mode="translate">Translate FR ↔ EN</button>
+      <button data-mode="fix"><img class="ic" src="./assets/icons/icon-bolt.svg" alt="" width="18" height="18"> <span class="btn-label">Fix it</span></button>
+      <button class="ghost" data-mode="shorten"><span class="btn-label">Shorten</span></button>
+      <button class="ghost" data-mode="translate"><span class="btn-label">Translate → FR</span></button>
+      <button class="ghost" id="demoToggle" type="button" aria-pressed="true"><img class="ic" src="./assets/icons/icon-demo.svg" alt="" width="18" height="18"> <span class="btn-label">Demo — no key needed</span></button>
+    </div>
+    <div class="examples-row">
+      <span class="examples-label"><img class="ic" src="./assets/icons/icon-examples.svg" alt="" width="18" height="18"> Try one:</span>
+      <span id="examples" class="chips"></span>
     </div>
   </section>
 
   <section class="card">
-    <label>Result</label>
-    <div id="output"></div>
+    <div class="result-head">
+      <label>Result</label>
+      <span class="demo-tag big" id="demoBadge">DEMO ANSWER</span>
+      <span class="spacer"></span>
+      <button class="ghost small" id="copyBtn" type="button" hidden>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span class="label">Copy</span>
+      </button>
+      <button class="ghost small" id="useAsInputBtn" type="button" hidden>Use as input</button>
+    </div>
+    <div id="output" aria-live="polite"></div>
     <p class="muted" id="costline"></p>
+    <p class="live-error" id="liveError" hidden>
+      <span class="live-error-text"></span>
+      <button class="ghost small" id="retryDemo" type="button">Retry as demo</button>
+    </p>
   </section>
 
   <section class="card">
-    <details open>
-      <summary>Settings — provider, model, key</summary>
+    <details>
+      <summary><img class="ic" src="./assets/icons/icon-key.svg" alt="" width="18" height="18"> Settings — provider, model, key</summary>
       <div class="grid2" style="margin-top:12px">
         <div>
           <label for="baseUrl">API base URL (OpenAI-compatible)</label>
@@ -87,8 +110,10 @@
       </div>
       <div style="margin-top:12px">
         <label for="apiKey">API key (stays in your browser, never sent anywhere else)</label>
-        <input type="password" id="apiKey" placeholder="xk_live_… (Xava) or NIM key for testing" autocomplete="off">
+        <input type="password" id="apiKey" placeholder="sk-… (paste your Xava key)" autocomplete="off">
       </div>
+      <p class="muted">Stays in your browser (localStorage), never sent anywhere else.
+      Get a key at <a href="https://xavainf.com">xavainf.com</a> — sign in, create an API key, top up (credits are prepaid).</p>
       <p class="muted">Default model is the cheapest text model in the public Xava catalog
       (verified 2026-12-03): <b>meta/llama-3.2-1b-instruct</b> — $0.027 / 1M input tokens,
       $0.201 / 1M output tokens. Prices are read from the catalog, not estimated.</p>
@@ -96,13 +121,26 @@
   </section>
 
   <section class="card">
-    <label>Call log</label>
-    <ul class="log" id="log"></ul>
+    <div class="log-head">
+      <label><img class="ic" src="./assets/icons/icon-log.svg" alt="" width="20" height="20"> Call log</label>
+      <button class="ghost small" id="clearDemo" type="button">Clear demo rows</button>
+    </div>
+    <div class="table-wrap">
+      <table class="ledger">
+        <thead>
+          <tr><th>#</th><th>Action</th><th>Model</th><th>In</th><th>Out</th><th>Cost</th><th>Time</th></tr>
+        </thead>
+        <tbody id="log"></tbody>
+      </table>
+    </div>
+    <p class="muted mono" id="logEmpty">No calls yet — try an example above, or switch on Demo mode.</p>
+    <p class="muted mono" id="logTotal"></p>
   </section>
 
   <p class="muted">FlashFix sends one <code>POST /v1/chat/completions</code> per action, reads the real
   <code>usage</code> from the response, and prices it from the catalog table. No estimate, no
-  rounding tricks. Source: <a href="https://github.com/onvavite/xava-flashfix">github.com/onvavite/xava-flashfix</a>.</p>
+  rounding tricks. Demo calls are simulated locally and priced with the same catalog table.
+  Source: <a href="https://github.com/onvavite/xava-flashfix">github.com/onvavite/xava-flashfix</a>.</p>
 </main>
 <script type="module" src="./app.js"></script>
 </body>

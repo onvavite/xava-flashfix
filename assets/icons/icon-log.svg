@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Call log">
+  <title>Call log — ledger receipt, one POST per action</title>
+  <path d="M6 2.5h12a1 1 0 0 1 1 1v17l-2.5-1.8L14 20.5l-2-1.8-2 1.8-2.5-1.8L5 20.5v-17a1 1 0 0 1 1-1Z"/>
+  <path d="M9 7.5h6"/>
+  <path d="M9 11h6"/>
+  <path d="M9 14.5h3.5"/>
+  <circle cx="16.5" cy="14.5" r="0.5" fill="currentColor"/>
+</svg>

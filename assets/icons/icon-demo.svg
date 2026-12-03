@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Demo mode">
+  <title>Demo mode — play with simulated answers, no key, no spend</title>
+  <rect x="3" y="4" width="18" height="16" rx="4"/>
+  <path d="M10 9.2v5.6a.6.6 0 0 0 .9.5l4.4-2.8a.6.6 0 0 0 0-1L10.9 8.7a.6.6 0 0 0-.9.5Z" fill="currentColor" stroke="none"/>
+  <!-- small bolt, demo runs on simulated lightning -->
+  <path d="M18.5 2.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z" fill="currentColor" stroke="none"/>
+</svg>
