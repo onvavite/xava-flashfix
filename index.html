@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlashFix — What $10 of inference can do</title>
+<style>
+  :root { color-scheme: light; --ink:#191918; --paper:#f8f7f3; --accent:#5b5bd6; --line:#ddd9cf; --good:#1a7f37; --bad:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:34px; line-height:1.1; margin:0 0 4px; }
+  h1 span { color:var(--accent); }
+  .sub { color:#55534d; margin:0 0 24px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin:0 0 16px; }
+  label { display:block; font-size:13px; font-weight:600; margin:0 0 6px; }
+  textarea, input[type=text], input[type=password], select { width:100%; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; background:#fff; }
+  textarea { min-height:130px; resize:vertical; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  button { border:0; border-radius:10px; padding:11px 16px; font:inherit; font-weight:600; cursor:pointer; background:var(--accent); color:#fff; }
+  button.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .meter { height:14px; background:#eceae2; border-radius:99px; overflow:hidden; margin:10px 0 6px; }
+  .meter > div { height:100%; background:var(--good); width:0%; transition:width .3s; }
+  .meter > div.hot { background:var(--bad); }
+  .nums { display:flex; justify-content:space-between; font-size:14px; flex-wrap:wrap; gap:8px; }
+  .nums b { font-variant-numeric:tabular-nums; }
+  #output { white-space:pre-wrap; min-height:60px; }
+  #output:empty::before { content:"Your result appears here."; color:#99968d; }
+  .muted { font-size:13px; color:#55534d; }
+  .log { font-size:13px; }
+  .log li { margin:4px 0; }
+  .err { color:var(--bad); font-weight:600; }
+  details { margin-top:8px; }
+  summary { cursor:pointer; font-size:13px; font-weight:600; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:560px){ .grid2{grid-template-columns:1fr;} h1{font-size:27px;} }
+</style>
+</head>
+<body>
+<main>
+  <h1>FlashFix <span>— $10 of inference.</span></h1>
+  <p class="sub">Paste any text. Fix it, shorten it, or translate it — on the cheapest model in the
+  Xava catalog — while a live meter proves the whole thing costs almost nothing.
+  Built for the <a href="https://xavainf.com/builders-challenge">Xava Builders Challenge</a>.</p>
+
+  <section class="card" aria-label="Budget meter">
+    <label>Budget meter — $10 cap</label>
+    <div class="meter"><div id="bar"></div></div>
+    <div class="nums">
+      <span>Spent: <b id="spent">$0.000000</b></span>
+      <span>Calls: <b id="calls">0</b></span>
+      <span>Remaining: <b id="left">$10.000000</b></span>
+    </div>
+    <p class="muted" id="calls-note">One call ≈ $0.00004 on the default model — about 250,000 calls fit in $10.</p>
+    <div class="row"><button class="ghost" id="reset">Reset ledger</button></div>
+  </section>
+
+  <section class="card">
+    <label for="input">Your text</label>
+    <textarea id="input" placeholder="Paste text to fix, shorten or translate…"></textarea>
+    <div class="row">
+      <button data-mode="fix">Fix grammar</button>
+      <button data-mode="shorten">Shorten</button>
+      <button data-mode="translate">Translate FR ↔ EN</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <label>Result</label>
+    <div id="output"></div>
+    <p class="muted" id="costline"></p>
+  </section>
+
+  <section class="card">
+    <details open>
+      <summary>Settings — provider, model, key</summary>
+      <div class="grid2" style="margin-top:12px">
+        <div>
+          <label for="baseUrl">API base URL (OpenAI-compatible)</label>
+          <input type="text" id="baseUrl" value="https://xavainf.com/v1">
+        </div>
+        <div>
+          <label for="model">Model</label>
+          <select id="model"></select>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <label for="apiKey">API key (stays in your browser, never sent anywhere else)</label>
+        <input type="password" id="apiKey" placeholder="xk_live_… (Xava) or NIM key for testing" autocomplete="off">
+      </div>
+      <p class="muted">Default model is the cheapest text model in the public Xava catalog
+      (verified 2026-12-03): <b>meta/llama-3.2-1b-instruct</b> — $0.027 / 1M input tokens,
+      $0.201 / 1M output tokens. Prices are read from the catalog, not estimated.</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <label>Call log</label>
+    <ul class="log" id="log"></ul>
+  </section>
+
+  <p class="muted">FlashFix sends one <code>POST /v1/chat/completions</code> per action, reads the real
+  <code>usage</code> from the response, and prices it from the catalog table. No estimate, no
+  rounding tricks. Source: <a href="https://github.com/onvavite/xava-flashfix">github.com/onvavite/xava-flashfix</a>.</p>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
